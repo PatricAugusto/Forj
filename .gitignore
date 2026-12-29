@@ -5,7 +5,6 @@ node_modules/
 
 # Expo
 .expo/
-dist/
 web-build/
 expo-env.d.ts
 
@@ -39,3 +38,22 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+
+# segredos e credenciais
+.env
+.env.*
+!.env.example
+*.keystore
+credentials.json
+credentials/
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+.claude/settings.local.json
+
+# binários de build
+*.apk
+*.aab
+*.ipa
+dist/
