@@ -9,6 +9,8 @@ export type Habit = {
   daysPerWeek: number;
   /** 'steps' é preenchido pelo Health Connect; 'manual', pelo usuário. */
   kind: 'steps' | 'manual';
+  /** Horário do lembrete diário (HH:MM) ou vazio. */
+  reminder: string;
 };
 
 export type Entry = { value: number; note: string; photo: string };

@@ -1,5 +1,6 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import type { Walk } from '@/lib/backup';
 import type { Entry, Habit } from '@/lib/habits';
 
 export const WALK_ID = 'walk';
@@ -25,7 +26,12 @@ function getDb() {
         note TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (habit_id, day)
       );
+      CREATE TABLE IF NOT EXISTS walks (start TEXT PRIMARY KEY, "end" TEXT NOT NULL, steps INTEGER NOT NULL);
     `);
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(habits)');
+    if (!columns.some((c) => c.name === 'reminder')) {
+      await db.execAsync("ALTER TABLE habits ADD COLUMN reminder TEXT NOT NULL DEFAULT ''");
+    }
     // A meta de passos da primeira versão vira a meta do hábito "Caminhada".
     await db.runAsync(
       `INSERT OR IGNORE INTO habits (id, name, icon, unit, target, days_per_week, kind)
@@ -58,7 +64,7 @@ export async function loadSteps(): Promise<Record<string, number>> {
 export async function loadHabits(): Promise<Habit[]> {
   const db = await getDb();
   return db.getAllAsync<Habit>(
-    'SELECT id, name, icon, unit, target, days_per_week AS daysPerWeek, kind FROM habits ORDER BY rowid',
+    'SELECT id, name, icon, unit, target, days_per_week AS daysPerWeek, kind, reminder FROM habits ORDER BY rowid',
   );
 }
 
@@ -66,9 +72,9 @@ export async function saveHabit(habit: Habit) {
   const db = await getDb();
   // ON CONFLICT mantém o rowid, e com ele a ordem da lista.
   await db.runAsync(
-    `INSERT INTO habits (id, name, icon, unit, target, days_per_week, kind) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO habits (id, name, icon, unit, target, days_per_week, kind, reminder) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET name = excluded.name, icon = excluded.icon, unit = excluded.unit,
-       target = excluded.target, days_per_week = excluded.days_per_week`,
+       target = excluded.target, days_per_week = excluded.days_per_week, reminder = excluded.reminder`,
     habit.id,
     habit.name,
     habit.icon,
@@ -76,6 +82,7 @@ export async function saveHabit(habit: Habit) {
     habit.target,
     habit.daysPerWeek,
     habit.kind,
+    habit.reminder,
   );
 }
 
@@ -130,3 +137,60 @@ export const saveOnboarded = () => setSetting('onboarded', '1');
 /** Último dia em que a meta de passos já foi comemorada. */
 export const loadCelebratedDay = () => getSetting('celebrated');
 export const saveCelebratedDay = (day: string) => setSetting('celebrated', day);
+
+/** Início da caminhada em andamento (ISO) ou null. */
+export const loadWalkStart = async () => (await getSetting('walkStart')) || null;
+export const saveWalkStart = (start: string | null) => setSetting('walkStart', start ?? '');
+
+export async function loadWalks(): Promise<Walk[]> {
+  const db = await getDb();
+  return db.getAllAsync<Walk>('SELECT start, "end", steps FROM walks ORDER BY start DESC');
+}
+
+export async function saveWalk({ start, end, steps }: Walk) {
+  const db = await getDb();
+  await db.runAsync('INSERT OR REPLACE INTO walks (start, "end", steps) VALUES (?, ?, ?)', start, end, steps);
+}
+
+export async function deleteWalk(start: string) {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM walks WHERE start = ?', start);
+}
+
+type RestoreData = {
+  habits: Habit[];
+  entries: (Entry & { habitId: string; day: string })[];
+  steps: { day: string; steps: number }[];
+  walks: Walk[];
+  profile: Profile;
+};
+
+/** Substitui todos os dados numa transação: ou entra tudo, ou nada muda. */
+export async function replaceAll({ habits, entries, steps, walks, profile }: RestoreData) {
+  const db = await getDb();
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    await tx.execAsync('DELETE FROM habits; DELETE FROM entries; DELETE FROM daily_steps; DELETE FROM walks;');
+    for (const h of habits) {
+      await tx.runAsync(
+        'INSERT INTO habits (id, name, icon, unit, target, days_per_week, kind, reminder) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        h.id, h.name, h.icon, h.unit, h.target, h.daysPerWeek, h.kind, h.reminder,
+      );
+    }
+    for (const e of entries) {
+      await tx.runAsync(
+        'INSERT INTO entries (habit_id, day, value, note, photo) VALUES (?, ?, ?, ?, ?)',
+        e.habitId, e.day, e.value, e.note, e.photo,
+      );
+    }
+    for (const s of steps) await tx.runAsync('INSERT INTO daily_steps (day, steps) VALUES (?, ?)', s.day, s.steps);
+    for (const w of walks) {
+      await tx.runAsync('INSERT INTO walks (start, "end", steps) VALUES (?, ?, ?)', w.start, w.end, w.steps);
+    }
+    // A caminhada automática precisa existir mesmo que o arquivo não a traga.
+    await tx.runAsync(
+      "INSERT OR IGNORE INTO habits (id, name, icon, unit, target, days_per_week, kind) VALUES (?, 'Caminhada', 'walk', 'passos', 8000, 7, 'steps')",
+      WALK_ID,
+    );
+    await tx.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('profile', ?)", JSON.stringify(profile));
+  });
+}

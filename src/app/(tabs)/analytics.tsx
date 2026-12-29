@@ -1,10 +1,11 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { GlassCard } from '@/components/GlassCard';
 import { Screen } from '@/components/Screen';
 import { StepRing } from '@/components/StepRing';
-import { Stat } from '@/components/ui';
+import { Button, Stat } from '@/components/ui';
 import { WeekChart } from '@/components/WeekChart';
 import { useData } from '@/data/DataProvider';
 import { WALK_ID } from '@/data/db';
@@ -29,6 +30,7 @@ export default function Analytics() {
     <Screen edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Análise</Text>
+        <Button variant="soft" icon="trophy-outline" label="Ver conquistas" onPress={() => router.push('/achievements')} />
 
         <GlassCard style={[styles.card, styles.center]}>
           <Text style={styles.muted}>{day.key === dayKey(new Date()) ? 'Hoje' : day.key.split('-').reverse().join('/')}</Text>

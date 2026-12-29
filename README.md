@@ -15,6 +15,18 @@ App **offline-first** de hábitos e atividade física que conta os passos do dia
 - "Caminhada" é automática, preenchida pelos passos (meta padrão: 8.000).
 - Hábitos próprios com nome, ícone, unidade, meta diária e dias por semana. Podem ser editados e excluídos.
 
+**Lembretes**
+- Aviso diário por hábito, no horário escolhido, sem internet. Toca mesmo que o hábito já esteja concluído, e o Android pode atrasar alguns minutos.
+
+**Caminhada cronometrada**
+- Sessão com tempo, passos e distância, com histórico. O tempo continua com o app fechado.
+
+**Conquistas**
+- Marcos de passos, sequência, caminhadas e metas cumpridas.
+
+**Backup**
+- Exporta e importa todos os dados em um arquivo JSON, incluindo fotos. O arquivo não é criptografado.
+
 **Análise**
 - Anel de passos, gráfico de 7 dias e estimativa de distância e calorias.
 - Sequência atual, recorde e dias feitos nos últimos 30 dias por hábito.
@@ -33,7 +45,7 @@ App **offline-first** de hábitos e atividade física que conta os passos do dia
 | Contagem sem outros apps | Android 14+ com SDK Extension 20 ou superior |
 | Android 9 a 13 | Precisa do app Health Connect e de outro app que grave os passos nele (ex.: Samsung Health) |
 | Android 8.x | O app instala, mas o Health Connect não está disponível |
-| Permissão | Leitura de passos (`android.permission.health.READ_STEPS`) |
+| Permissões | Leitura de passos (Health Connect). Opcionais: atividade física (contagem ao vivo na caminhada) e notificações (lembretes) |
 
 A contagem do sistema só começa depois que a permissão é concedida. O efeito de desfoque aparece no Android 12+; em versões anteriores os cartões ficam apenas translúcidos.
 
@@ -45,7 +57,8 @@ iOS ainda não é suportado: a leitura de passos usa o Health Connect, que só e
 - Expo Router (navegação)
 - `react-native-health-connect` 5.2.0 (passos)
 - `expo-sqlite` (hábitos, registros e perfil)
-- `expo-image-picker` e `expo-file-system` (fotos)
+- `expo-image-picker` e `expo-file-system` (fotos e backup)
+- `expo-notifications` (lembretes), `expo-sensors` (caminhada) e `expo-sharing` (exportação)
 - `expo-blur`, `expo-linear-gradient` e `react-native-svg` (visual)
 
 A versão 6 do `react-native-health-connect` exige React Native 0.89 ou superior. Não atualize antes de o SDK do Expo acompanhar.
@@ -56,13 +69,13 @@ A versão 6 do `react-native-health-connect` exige React Native 0.89 ou superior
 2. Em seguida lê os totais diários dos últimos 30 dias no Health Connect e atualiza o banco local.
 3. Com o app aberto, repete a leitura a cada 10 segundos e sempre que ele volta ao primeiro plano.
 
-O Health Connect é a fonte dos passos. O banco local (`forj.db`) guarda o histórico de passos (`daily_steps`), os hábitos (`habits`), os registros diários com nota e foto (`entries`) e o perfil (`settings`). As fotos são copiadas para a pasta do app. Desinstalar o app remove esses dados.
+O Health Connect é a fonte dos passos. O banco local (`forj.db`) guarda o histórico de passos (`daily_steps`), os hábitos (`habits`), os registros diários com nota e foto (`entries`), as caminhadas (`walks`) e o perfil (`settings`). As fotos são copiadas para a pasta do app. Desinstalar o app remove esses dados.
 
 ## Estrutura
 
 ```
 src/
-  app/          telas (Expo Router): abas, boas-vindas, hábito, nota, calendário e ajustes
+  app/          telas (Expo Router): abas, boas-vindas, hábito, nota, calendário, caminhada, conquistas e ajustes
   components/   fundo, cartões de vidro, cartão de hábito, mapa, anel e gráfico
   data/         DataProvider, SQLite, Health Connect e fotos
   lib/          regras dos hábitos, datas, formatação e cores

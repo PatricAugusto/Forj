@@ -70,6 +70,10 @@ export function HabitCard({ habit }: { habit: Habit }) {
         </Pressable>
       )}
 
+      {habit.kind === 'steps' && (
+        <Button variant="soft" icon="stopwatch-outline" label="Caminhada cronometrada" onPress={() => router.push('/walk')} />
+      )}
+
       <View style={styles.actions}>
         <View style={styles.flex}>
           {habit.kind === 'steps' ? (

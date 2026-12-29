@@ -39,7 +39,9 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing",
+      "expo-notifications"
     ],
     "scheme": "forj",
     "backgroundColor": "#07080F",

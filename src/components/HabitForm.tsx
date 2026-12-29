@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { requestReminderPermission } from '@/data/reminders';
 import type { Habit } from '@/lib/habits';
 import { colors } from '@/lib/theme';
+import { formatTime, parseTime } from '@/lib/time';
 
 import { Button, Field, type IconName } from './ui';
 
@@ -17,10 +19,28 @@ export function HabitForm({ habit, onSave }: { habit?: Habit; onSave: (habit: Ha
   const [unit, setUnit] = useState(habit?.unit ?? 'vez');
   const [target, setTarget] = useState(String(habit?.target ?? 1));
   const [days, setDays] = useState(habit?.daysPerWeek ?? 5);
+  const [reminder, setReminder] = useState(habit?.reminder ?? '');
+  const time = parseTime(reminder);
   // A caminhada vem do sensor: só a meta e a frequência mudam.
   const fromSensor = habit?.kind === 'steps';
   const parsed = Number(target);
-  const valid = name.trim() !== '' && unit.trim() !== '' && Number.isInteger(parsed) && parsed > 0;
+  const valid = name.trim() !== '' && unit.trim() !== '' && Number.isInteger(parsed) && parsed > 0 && (reminder.trim() === '' || time !== null);
+
+  const submit = async () => {
+    if (time && !(await requestReminderPermission().catch(() => false))) {
+      Alert.alert('Notificações desativadas', 'O hábito será salvo, mas o lembrete só chega com as notificações liberadas.');
+    }
+    onSave({
+      id: habit?.id ?? `h${Date.now()}`,
+      kind: habit?.kind ?? 'manual',
+      name: name.trim(),
+      icon,
+      unit: unit.trim(),
+      target: parsed,
+      daysPerWeek: days,
+      reminder: time ? formatTime(time) : '',
+    });
+  };
 
   return (
     <View style={styles.form}>
@@ -68,21 +88,20 @@ export function HabitForm({ habit, onSave }: { habit?: Habit; onSave: (habit: Ha
         ))}
       </View>
 
+      <Field
+        label="Lembrete diário (opcional)"
+        value={reminder}
+        onChangeText={setReminder}
+        placeholder="Ex.: 08:30"
+        keyboardType="numbers-and-punctuation"
+        maxLength={5}
+      />
+
       <Button
         label={habit ? 'Salvar' : 'Criar hábito'}
         disabled={!valid}
         variant={valid ? 'primary' : 'plain'}
-        onPress={() =>
-          onSave({
-            id: habit?.id ?? `h${Date.now()}`,
-            kind: habit?.kind ?? 'manual',
-            name: name.trim(),
-            icon,
-            unit: unit.trim(),
-            target: parsed,
-            daysPerWeek: days,
-          })
-        }
+        onPress={submit}
       />
     </View>
   );
