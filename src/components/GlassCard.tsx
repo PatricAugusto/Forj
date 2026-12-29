@@ -23,7 +23,7 @@ export function GlassCard({ children, style }: { children: ReactNode; style?: St
       {/* Reflexo diagonal que dá o aspecto de vidro. */}
       <LinearGradient
         style={StyleSheet.absoluteFill}
-        colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0.08)']}
+        colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.02)', 'rgba(255,255,255,0.05)']}
         locations={[0, 0.45, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -35,10 +35,10 @@ export function GlassCard({ children, style }: { children: ReactNode; style?: St
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 32,
+    borderRadius: 26,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.edge,
-    borderTopColor: 'rgba(255, 255, 255, 0.34)',
+    borderTopColor: 'rgba(255, 255, 255, 0.18)',
   },
 });

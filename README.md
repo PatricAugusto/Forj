@@ -1,19 +1,29 @@
 # Forj
 
-App de atividade física **offline-first** que conta os passos do dia, com visual minimalista em *liquid glass*. Android primeiro.
+App **offline-first** de hábitos e atividade física que conta os passos do dia, com tema escuro, destaque amarelo e *liquid glass*. Android primeiro.
 
 > **Estado atual:** primeira versão. A checagem de tipos passa, mas o app ainda não foi validado em um aparelho físico.
 
 ## Funcionalidades
 
-- Boas-vindas no primeiro acesso, com o pedido de permissão.
-- Passos do dia em um anel de progresso animado, contados mesmo com o app fechado.
-- Meta diária (toque no anel) ajustável de 500 em 500 passos (padrão: 8.000; mínimo: 1.000; máximo: 40.000).
-- Gráfico dos últimos 7 dias, com destaque para os dias em que a meta foi batida. Tocar num dia mostra o total dele.
-- Vibração quando a meta do dia é batida com o app aberto.
-- Estimativa de distância (0,75 m por passo) e de energia (0,04 kcal por passo). São médias, não consideram altura, peso ou ritmo.
-- Funciona sem internet: os dados vêm do próprio aparelho e o histórico fica salvo localmente.
-- Sem conta, sem servidor e sem envio de dados de saúde.
+**Início**
+- Cartões de hábito com dias feitos na semana, percentual da meta semanal, valor de hoje e mapa de constância de 14 semanas.
+- Concluir, somar quantidade, anotar e anexar foto em cada hábito.
+- Busca, "Ver todos" e compartilhamento do resumo do dia.
+
+**Hábitos**
+- "Caminhada" é automática, preenchida pelos passos (meta padrão: 8.000).
+- Hábitos próprios com nome, ícone, unidade, meta diária e dias por semana. Podem ser editados e excluídos.
+
+**Análise**
+- Anel de passos, gráfico de 7 dias e estimativa de distância e calorias.
+- Sequência atual, recorde e dias feitos nos últimos 30 dias por hábito.
+
+**Outros**
+- Calendário mensal para consultar e marcar dias passados.
+- Perfil com foto, nome, altura e peso (usados nas estimativas, que são aproximadas).
+- Boas-vindas no primeiro acesso e vibração ao bater a meta de passos com o app aberto.
+- Sem conta, sem servidor e sem envio de dados.
 
 ## Requisitos do aparelho
 
@@ -34,7 +44,8 @@ iOS ainda não é suportado: a leitura de passos usa o Health Connect, que só e
 - Expo SDK 58, React Native 0.88, React 19 e TypeScript
 - Expo Router (navegação)
 - `react-native-health-connect` 5.2.0 (passos)
-- `expo-sqlite` (histórico e meta)
+- `expo-sqlite` (hábitos, registros e perfil)
+- `expo-image-picker` e `expo-file-system` (fotos)
 - `expo-blur`, `expo-linear-gradient` e `react-native-svg` (visual)
 
 A versão 6 do `react-native-health-connect` exige React Native 0.89 ou superior. Não atualize antes de o SDK do Expo acompanhar.
@@ -45,16 +56,16 @@ A versão 6 do `react-native-health-connect` exige React Native 0.89 ou superior
 2. Em seguida lê os totais diários dos últimos 30 dias no Health Connect e atualiza o banco local.
 3. Com o app aberto, repete a leitura a cada 10 segundos e sempre que ele volta ao primeiro plano.
 
-O Health Connect é a fonte dos passos. O banco local (`forj.db`) guarda o histórico (`daily_steps`) e a meta (`settings`). Desinstalar o app apaga esse banco.
+O Health Connect é a fonte dos passos. O banco local (`forj.db`) guarda o histórico de passos (`daily_steps`), os hábitos (`habits`), os registros diários com nota e foto (`entries`) e o perfil (`settings`). As fotos são copiadas para a pasta do app. Desinstalar o app remove esses dados.
 
 ## Estrutura
 
 ```
 src/
-  app/          telas: início e boas-vindas (Expo Router)
-  components/   fundo, cartões de vidro, anel, gráfico e painel de meta
-  data/         Health Connect, SQLite e o hook useSteps
-  lib/          datas e cores
+  app/          telas (Expo Router): abas, boas-vindas, hábito, nota, calendário e ajustes
+  components/   fundo, cartões de vidro, cartão de hábito, mapa, anel e gráfico
+  data/         DataProvider, SQLite, Health Connect e fotos
+  lib/          regras dos hábitos, datas, formatação e cores
 app.json        configuração do app e plugins nativos
 eas.json        perfis de build
 ```

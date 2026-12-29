@@ -32,8 +32,8 @@ export function StepRing({ steps, goal }: { steps: number; goal: number }) {
       <Svg width={size} height={size} style={styles.ring}>
         <Defs>
           <LinearGradient id="progress" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.accentStart} />
-            <Stop offset="1" stopColor={colors.accentEnd} />
+            <Stop offset="0" stopColor={colors.accent} />
+            <Stop offset="1" stopColor={colors.accent} />
           </LinearGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.faint} strokeWidth={STROKE} fill="none" />

@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   column: { flex: 1, alignItems: 'center', gap: 10 },
   track: { height: HEIGHT, justifyContent: 'flex-end' },
   bar: { width: 8, borderRadius: 4, backgroundColor: colors.text },
-  reached: { backgroundColor: colors.accentStart },
+  reached: { backgroundColor: colors.accent },
   inactive: { opacity: 0.35 },
   label: { color: colors.muted, fontSize: 12 },
   activeLabel: { color: colors.text, fontWeight: '700' },

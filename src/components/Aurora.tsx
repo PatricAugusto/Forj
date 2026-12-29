@@ -7,9 +7,9 @@ import { colors } from '@/lib/theme';
 export function Aurora() {
   const { width, height } = useWindowDimensions();
   const blobs = [
-    { id: 'violet', color: '#6C4BFF', cx: width * 0.05, cy: height * 0.14, r: width * 0.8 },
-    { id: 'teal', color: '#12C9A0', cx: width * 1.0, cy: height * 0.42, r: width * 0.75 },
-    { id: 'blue', color: '#2C6BFF', cx: width * 0.25, cy: height * 0.86, r: width * 0.85 },
+    { id: 'amber', color: '#F5B427', cx: width * 1.0, cy: height * 0.08, r: width * 0.75, opacity: 0.26 },
+    { id: 'olive', color: '#8A8F2A', cx: 0, cy: height * 0.52, r: width * 0.8, opacity: 0.22 },
+    { id: 'ember', color: '#C2641B', cx: width * 0.8, cy: height * 0.95, r: width * 0.8, opacity: 0.18 },
   ];
 
   return (
@@ -17,7 +17,7 @@ export function Aurora() {
       <Defs>
         {blobs.map((b) => (
           <RadialGradient key={b.id} id={b.id} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={b.color} stopOpacity={0.75} />
+            <Stop offset="0" stopColor={b.color} stopOpacity={b.opacity} />
             <Stop offset="1" stopColor={b.color} stopOpacity={0} />
           </RadialGradient>
         ))}
