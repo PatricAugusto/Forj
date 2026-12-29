@@ -6,9 +6,11 @@ App de atividade física **offline-first** que conta os passos do dia, com visua
 
 ## Funcionalidades
 
-- Passos do dia em um anel de progresso, contados mesmo com o app fechado.
-- Meta diária ajustável de 500 em 500 passos (padrão: 8.000; mínimo: 1.000; máximo: 40.000).
-- Gráfico dos últimos 7 dias, com destaque para os dias em que a meta foi batida.
+- Boas-vindas no primeiro acesso, com o pedido de permissão.
+- Passos do dia em um anel de progresso animado, contados mesmo com o app fechado.
+- Meta diária (toque no anel) ajustável de 500 em 500 passos (padrão: 8.000; mínimo: 1.000; máximo: 40.000).
+- Gráfico dos últimos 7 dias, com destaque para os dias em que a meta foi batida. Tocar num dia mostra o total dele.
+- Vibração quando a meta do dia é batida com o app aberto.
 - Estimativa de distância (0,75 m por passo) e de energia (0,04 kcal por passo). São médias, não consideram altura, peso ou ritmo.
 - Funciona sem internet: os dados vêm do próprio aparelho e o histórico fica salvo localmente.
 - Sem conta, sem servidor e sem envio de dados de saúde.
@@ -49,8 +51,8 @@ O Health Connect é a fonte dos passos. O banco local (`forj.db`) guarda o hist�
 
 ```
 src/
-  app/          telas (Expo Router)
-  components/   Aurora, GlassCard, StepRing, WeekChart
+  app/          telas: início e boas-vindas (Expo Router)
+  components/   fundo, cartões de vidro, anel, gráfico e painel de meta
   data/         Health Connect, SQLite e o hook useSteps
   lib/          datas e cores
 app.json        configuração do app e plugins nativos

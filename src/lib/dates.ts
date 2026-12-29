@@ -5,6 +5,12 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** Inverso de dayKey (new Date('AAAA-MM-DD') seria interpretado como UTC). */
+export function dateFromKey(key: string): Date {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
 /** Meia-noite local de `daysAgo` dias atrás. */
 export function startOfDay(daysAgo = 0): Date {
   const date = new Date();
