@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { GlassCard } from '@/components/GlassCard';
 import { Screen } from '@/components/Screen';
 import { Button, Field, Header } from '@/components/ui';
 import { useData } from '@/data/DataProvider';
+import { exportBackup, pickBackup, restoreBackup } from '@/data/backupFiles';
 import { DEFAULT_PROFILE } from '@/data/db';
 import { pickPhoto, removePhoto } from '@/data/photos';
 import { colors } from '@/lib/theme';
@@ -17,7 +18,8 @@ const within = (text: string, min: number, max: number, fallback: number) => {
 };
 
 export default function Settings() {
-  const { profile, saveProfile } = useData();
+  const { profile, saveProfile, reload } = useData();
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState(profile.name);
   const [height, setHeight] = useState(String(profile.heightCm));
   const [weight, setWeight] = useState(String(profile.weightKg));
@@ -28,6 +30,43 @@ export default function Settings() {
     removePhoto(profile.avatar);
     await saveProfile({ ...profile, avatar });
   };
+
+  /** Trava os botões durante a operação e mostra o erro, se houver. */
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await work();
+    } catch (cause) {
+      console.warn(cause);
+      Alert.alert('Não deu certo', cause instanceof Error ? cause.message : 'Tente novamente.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const importBackup = () =>
+    run(async () => {
+      const backup = await pickBackup();
+      if (!backup) return;
+      const date = new Date(backup.exportedAt).toLocaleDateString('pt-BR');
+      Alert.alert(
+        'Restaurar backup?',
+        `O backup de ${date} substitui todos os dados atuais deste aparelho.`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Restaurar',
+            style: 'destructive',
+            onPress: () =>
+              run(async () => {
+                await restoreBackup(backup);
+                await reload();
+                router.back();
+              }),
+          },
+        ],
+      );
+    });
 
   return (
     <Screen>
@@ -58,6 +97,14 @@ export default function Settings() {
             }}
           />
         </GlassCard>
+        <GlassCard style={styles.card}>
+          <Text style={styles.subtitle}>Backup</Text>
+          <Text style={styles.hint}>
+            O arquivo leva hábitos, histórico, notas e fotos, sem senha. Guarde em um lugar de sua confiança.
+          </Text>
+          <Button variant="soft" icon="download-outline" label="Exportar dados" disabled={busy} onPress={() => run(exportBackup)} />
+          <Button variant="plain" icon="push-outline" label="Importar backup" disabled={busy} onPress={importBackup} />
+        </GlassCard>
         <Text style={styles.muted}>
           Altura e peso melhoram a estimativa de distância e calorias. Seus dados ficam apenas neste aparelho.
         </Text>
@@ -73,4 +120,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   flex: { flex: 1 },
   muted: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+  subtitle: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  hint: { color: colors.muted, fontSize: 13 },
 });

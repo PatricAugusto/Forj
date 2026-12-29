@@ -4,11 +4,13 @@ import { AppState, Linking } from 'react-native';
 import { openHealthConnectSettings } from 'react-native-health-connect';
 
 import { dayKey } from '@/lib/dates';
+import type { Walk } from '@/lib/backup';
 import type { Entry, Habit, Values } from '@/lib/habits';
 
 import * as db from './db';
 import { getHealthStatus, readDailySteps, requestStepsPermission, type HealthStatus } from './health';
 import { removePhoto } from './photos';
+import { syncReminders } from './reminders';
 
 const HISTORY_DAYS = 30;
 const REFRESH_MS = 10_000;
@@ -19,20 +21,24 @@ type State = {
   entries: Record<string, Record<string, Entry>>;
   steps: Values;
   profile: db.Profile;
+  walks: Walk[];
+  walkStart: string | null;
   onboarded: boolean | null;
 };
 
-const EMPTY: State = { habits: [], entries: {}, steps: {}, profile: db.DEFAULT_PROFILE, onboarded: null };
+const EMPTY: State = { habits: [], entries: {}, steps: {}, profile: db.DEFAULT_PROFILE, walks: [], walkStart: null, onboarded: null };
 
 async function readState(): Promise<State> {
-  const [habits, entries, steps, profile, onboarded] = await Promise.all([
+  const [habits, entries, steps, profile, onboarded, walks, walkStart] = await Promise.all([
     db.loadHabits(),
     db.loadEntries(),
     db.loadSteps(),
     db.loadProfile(),
     db.loadOnboarded(),
+    db.loadWalks(),
+    db.loadWalkStart(),
   ]);
-  return { habits, entries, steps, profile, onboarded };
+  return { habits, entries, steps, profile, onboarded, walks, walkStart };
 }
 
 /** Vibra uma única vez no dia em que a meta de passos é batida. */
@@ -97,13 +103,26 @@ function useDataStore() {
     };
     return {
       saveEntry: (habitId: string, day: string, patch: Partial<Entry>) => run(() => db.saveEntry(habitId, day, patch)),
-      saveHabit: (habit: Habit) => run(() => db.saveHabit(habit)),
+      saveHabit: (habit: Habit) =>
+        run(async () => {
+          await db.saveHabit(habit);
+          await syncReminders(await db.loadHabits());
+        }),
+      startWalk: () => run(() => db.saveWalkStart(new Date().toISOString())),
+      finishWalk: (walk: Walk) =>
+        run(async () => {
+          await db.saveWalk(walk);
+          await db.saveWalkStart(null);
+        }),
+      updateWalk: (walk: Walk) => run(() => db.saveWalk(walk)),
+      deleteWalk: (start: string) => run(() => db.deleteWalk(start)),
       saveProfile: (profile: db.Profile) => run(() => db.saveProfile(profile)),
       finishOnboarding: () => run(db.saveOnboarded),
       deleteHabit: (id: string) =>
         run(async () => {
           const entries = (await db.loadEntries())[id] ?? {};
           await db.deleteHabit(id);
+          await syncReminders(await db.loadHabits());
           Object.values(entries).forEach((entry) => removePhoto(entry.photo));
         }),
     };
@@ -133,7 +152,7 @@ function useDataStore() {
     [state.steps, state.entries],
   );
 
-  return { ...state, ...actions, status, error, connect, valuesOf };
+  return { ...state, ...actions, status, error, connect, reload, valuesOf };
 }
 
 const DataContext = createContext<ReturnType<typeof useDataStore> | null>(null);

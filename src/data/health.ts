@@ -1,6 +1,7 @@
 import {
   SdkAvailabilityStatus,
   aggregateGroupByPeriod,
+  aggregateRecord,
   getGrantedPermissions,
   getSdkStatus,
   initialize,
@@ -43,4 +44,19 @@ export async function readDailySteps(days: number) {
   return buckets
     .map((bucket) => ({ day: bucket.startTime.slice(0, 10), steps: bucket.result.COUNT_TOTAL }))
     .filter((entry) => entry.steps > 0);
+}
+
+/** Passos num intervalo; 0 se o Health Connect não puder responder. */
+export async function readStepsBetween(startTime: string, endTime: string): Promise<number> {
+  try {
+    if ((await getHealthStatus()) !== 'ready') return 0;
+    const result = await aggregateRecord({
+      recordType: 'Steps',
+      timeRangeFilter: { operator: 'between', startTime, endTime },
+    });
+    return result.COUNT_TOTAL;
+  } catch (cause) {
+    console.warn(cause);
+    return 0;
+  }
 }
