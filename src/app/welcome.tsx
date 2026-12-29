@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { GlassCard } from '@/components/GlassCard';
+import { Logo } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
 import { Button } from '@/components/ui';
 import { useData } from '@/data/DataProvider';
@@ -32,7 +33,8 @@ export default function Welcome() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.intro}>
-          <Text style={styles.brand}>Forj</Text>
+          <Logo size={72} />
+          <Text style={styles.brand}>FORJ</Text>
           <Text style={styles.title}>Um dia de cada vez.</Text>
         </View>
 

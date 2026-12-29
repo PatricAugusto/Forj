@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { HabitCard } from '@/components/HabitCard';
+import { Logo } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
 import { Button, IconButton } from '@/components/ui';
 import { useData } from '@/data/DataProvider';
@@ -50,7 +51,11 @@ export default function Home() {
               <Image source={{ uri: profile.avatar }} style={styles.avatar} />
             ) : (
               <View style={[styles.avatar, styles.initial]}>
-                <Text style={styles.initialText}>{(profile.name.trim()[0] ?? 'F').toUpperCase()}</Text>
+                {profile.name.trim() ? (
+                  <Text style={styles.initialText}>{profile.name.trim()[0].toUpperCase()}</Text>
+                ) : (
+                  <Logo size={30} />
+                )}
               </View>
             )}
           </Pressable>

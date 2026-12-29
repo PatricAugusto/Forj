@@ -110,6 +110,10 @@ Ao fim do build, a página do EAS mostra um link e um QR code para baixar o arqu
 
 A chave de assinatura do Android fica guardada na Expo, então builds feitos em qualquer máquina usam a mesma assinatura.
 
+## Ícone e marca
+
+A marca é um "F" feito dos quadrados do mapa de constância, definida em `src/lib/logo.ts`. Depois de alterá-la, rode `npm run icons` para regerar os SVGs (`assets/logo/`) e os PNGs. O ícone da tela inicial só muda com um build novo.
+
 ## Desenvolvimento
 
 Instale o APK do perfil `development` no celular uma vez e depois rode:
